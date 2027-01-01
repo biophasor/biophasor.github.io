@@ -1,2 +1,0 @@
-# biophasor.github.io
-BioPhasor

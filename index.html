@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06111e">
+<title>BioPhasor · A day in the life of a cell</title>
+<meta name="author" content="Dibakar Sigdel">
+<meta name="description" content="Explore a synthetic 24-hour model of a mammalian cell. Compare daily RNA patterns, protein turnover, gene groups and ATP balance across nine linked signals.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/cell.webp" as="image">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/model.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.7a1.2 1.2 0 0 1 1.8-1l12.1 7.2a1.3 1.3 0 0 1 0 2.2L7.8 20.3A1.2 1.2 0 0 1 6 19.2Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  <symbol id="waves" viewBox="0 0 24 24"><path d="M2 8C9 -2 13 18 22 6M2 14C9 4 13 24 22 12M2 20c7-10 11 10 20-2"/></symbol>
+  <symbol id="wheel-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="m13.5 10.5 5-5M10 12H3m10 2 3.5 6"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16m-8-8v16"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="signal" viewBox="0 0 48 24"><path d="M1 12h5C12 12 12 2 18 2s6 20 12 20 6-10 12-10h5M1 12h5c6 0 6 10 12 10S24 2 30 2s6 10 12 10h5"/></symbol>
+</svg>
+<a href="#atlas" class="skip">Skip to the activity atlas</a>
+<header>
+  <div class="wrap head-inner">
+    <a class="brand" href="#overview"><img alt="" src="assets/mark.svg" width="44" height="44">BioPhasor</a>
+    <nav aria-label="Main navigation" id="nav">
+      <a href="#overview" aria-current="location">Overview</a>
+      <a href="#atlas">Activity atlas</a>
+      <a href="#compare">Compare</a>
+      <a href="#clocks">Cell rhythms</a>
+      <a href="#guide">Guide</a>
+    </nav>
+    <a class="button pdf" href="assets/BioPhasor.pdf" type="application/pdf" download="BioPhasor.pdf"><svg><use href="#download"/></svg>Download PDF</a>
+    <button class="plain mobile" id="menuBtn" aria-controls="nav" aria-expanded="false" aria-label="Navigation"><svg><use href="#menu"/></svg></button>
+  </div>
+</header>
+<noscript>Turn on JavaScript to play the cell clock or use the Download PDF link for the illustrated atlas.</noscript>
+<main>
+  <section id="overview" aria-labelledby="headline">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="wrap hero">
+      <div class="intro">
+        <div class="kicker"><svg viewBox="0 0 48 24"><use href="#signal"/></svg><span id="introTag">24 hours &nbsp; · &nbsp; Synthetic model</span></div>
+        <h1 id="headline">A day in the<br><em>life of a cell</em></h1>
+        <div class="storyline">
+          <p id="summaryText">Follow nine signals through one possible day in a mammalian cell, from RNA and protein levels to ATP balance.</p>
+          <p id="liveText"></p>
+        </div>
+        <div class="actions">
+          <a class="button primary" href="#atlas">Explore the atlas<svg><use href="#down"/></svg></a>
+          <button class="button secondary" data-play><svg><use href="#play"/></svg><span><b>Play 24 hours</b></span></button>
+        </div>
+      </div>
+      <div class="specimen">
+        <div id="cell" role="slider" tabindex="0" aria-label="Cell clock. Drag around the dial or use the arrow keys to set model time." aria-valuemin="0" aria-valuemax="24" aria-valuenow="8">
+          <div class="portrait"><img src="assets/cell.webp" alt="Illustrated mammalian cell with a violet nucleus and orange mitochondria" fetchpriority="high" draggable="false" width="1254" height="1254"><canvas id="inside" aria-hidden="true"></canvas></div>
+          <svg id="dial" viewBox="0 0 600 600" aria-hidden="true"></svg>
+          <span id="dialTime" aria-hidden="true">08:00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap divider" aria-hidden="true"><svg viewBox="0 0 48 24"><use href="#signal"/></svg></div>
+  <section id="atlas" class="wrap section" aria-labelledby="atlasHead">
+    <div id="atlasBox">
+      <div class="section-head">
+        <h2 id="atlasHead">Activity atlas</h2>
+        <div class="modes">
+          <div class="switch" role="group" aria-label="Atlas display">
+            <button data-view="waves" aria-pressed="true"><svg><use href="#waves"/></svg>Nine signals</button>
+            <button data-view="wheel" aria-pressed="false"><svg><use href="#wheel-icon"/></svg>Phase wheel</button>
+          </div>
+          <button class="plain square" id="expandBtn" aria-pressed="false" aria-label="Expand atlas" title="Expand atlas"><svg><use href="#expand"/></svg></button>
+        </div>
+      </div>
+      <div class="board">
+        <div class="transport">
+          <div class="playgroup">
+            <button class="round" data-play aria-label="Play 24 hours"><svg><use href="#play"/></svg></button>
+            <button class="plain step" data-step="-1" title="Previous hour" aria-label="Previous hour"><svg class="flip"><use href="#chev"/></svg></button>
+            <span class="readout" data-hour>08:00</span>
+            <button class="plain step" data-step="1" title="Next hour" aria-label="Next hour"><svg><use href="#chev"/></svg></button>
+          </div>
+          <div class="phase">Model time</div>
+          <label class="speed"><select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select><svg><use href="#chev"/></svg></label>
+          <div class="scrubber"><input id="scrub" aria-label="Model time in hours" type="range" min="0" max="24" step="0.016666666666666666" value="8"></div>
+        </div>
+        <div class="scale-hint"><span>Relative levels</span><span>100% = each row’s daily mean</span><span>All signals are synthetic</span></div>
+        <div id="waveView">
+          <div class="axis"><span>Signal</span><div id="ticks"></div><span>Level</span></div>
+          <div id="rows"></div>
+        </div>
+        <div id="wheelView" hidden>
+          <div id="polarWrap">
+            <svg id="polar" viewBox="0 0 500 500" aria-label="Peak times around a 24-hour clock" role="img"></svg>
+          </div>
+          <div class="key-area">
+            <h3>When do the signals peak?</h3>
+            <p>Each dot marks a peak in model time. The rings separate signals. Select a name to highlight its timing.</p>
+            <div id="wheelList"></div>
+          </div>
+        </div>
+        <div class="focus-row">
+          <div class="focus-heading"><div class="eyeline" id="category"></div><h3 id="trackTitle"></h3></div>
+          <p id="description"></p>
+          <button class="jump" id="peak"></button>
+        </div>
+      </div>
+      <div class="below">
+        <span id="instructions">Drag across a wave to move through the day. Select a name to learn more.</span>
+        <a href="#model" id="methodLink">About the simulation <svg><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+  <section id="compare" class="wrap ruled section" aria-labelledby="compareHead">
+    <div class="section-head">
+      <div><div class="kicker">One day &nbsp; · &nbsp; Three comparisons</div><h2 id="compareHead">Compare signals</h2></div>
+      <div class="switch" id="pairTabs" role="group" aria-label="Choose signals to compare">
+        <button data-pair="0" aria-pressed="true">RNA &amp; protein</button>
+        <button data-pair="1" aria-pressed="false">Gene sets</button>
+        <button data-pair="2" aria-pressed="false">ATP balance</button>
+      </div>
+    </div>
+    <div class="compare-panel">
+      <div class="compare-toolbar">
+        <div class="playgroup">
+          <button class="round" data-play aria-label="Play 24 hours"><svg><use href="#play"/></svg></button>
+          <span class="readout" data-hour>08:00</span><span>Model time</span>
+        </div>
+        <div id="setOptions" role="group" aria-label="RNA group" hidden>
+          <button data-set="0" aria-pressed="true">Respiration</button><button data-set="1" aria-pressed="false">Folding</button><button data-set="2" aria-pressed="false">Recycling</button>
+        </div>
+        <button class="option" id="zoomPool" aria-pressed="false" hidden>Zoom in on the pool</button>
+        <button class="option" id="jumpMessage">Jump to RNA peak <svg><use href="#arrow"/></svg></button>
+      </div>
+      <div class="compare-body">
+        <div class="figure-area">
+          <div id="legend"></div>
+          <div id="graph">
+            <div id="chartFrame" aria-hidden="true"></div>
+            <div class="compare-hand" aria-hidden="true" id="compareHand"></div>
+            <input type="range" min="0" max="1440" step="1" value="480" id="compareTime" aria-label="Compare at model time in minutes">
+          </div>
+          <div class="plot-key">Horizontal dashed line &nbsp; · &nbsp; Daily mean (100%)</div>
+        </div>
+        <div class="compare-note">
+          <div id="pairLabel" class="eyeline"></div>
+          <h3 id="pairTitle"></h3>
+          <div id="pairRates"></div>
+          <p id="pairDescription"></p>
+          <button id="compareLink" class="jump"></button>
+        </div>
+      </div>
+    </div>
+    <div class="below"><span>Drag across the plot to compare values at the same minute. The atlas and clock follow along.</span>
+      <a href="assets/BioPhasor-synthetic-day.csv" type="text/csv" download="BioPhasor-synthetic-day.csv"><svg><use href="#download"/></svg>Download synthetic CSV</a>
+    </div>
+  </section>
+  <section id="clocks" class="ruled section wrap" aria-labelledby="clockHead">
+    <div class="clock-grid">
+      <div class="clock-text">
+        <div class="kicker">Periods &amp; timing</div>
+        <h2 id="clockHead">Cell rhythms</h2>
+        <p class="lede">One signal repeats after 24 hours, another after 12. Watch the white hands pass the colored peaks. These are two possible patterns in a cell, and their timing can vary.</p>
+        <div class="clock-now">
+          <button class="round" data-play aria-label="Play 24 hours"><svg><use href="#play"/></svg></button>
+          <span class="readout" data-hour>08:00</span>
+          <h3 data-act>ATP use</h3>
+        </div>
+        <p id="story"></p>
+      </div>
+      <div class="pair">
+        <div class="face"><svg viewBox="0 0 260 260" id="daily" role="img" aria-label="24 hour clock for modeled PER2 message"></svg>
+          <h3>PER2 mRNA</h3><p>One peak per day</p>
+        </div>
+        <div class="face"><svg viewBox="0 0 260 260" id="half" role="img" aria-label="12 hour dial for a protein folding RNA group"></svg>
+          <h3>Folding RNA</h3><p>Two peaks per day</p>
+        </div>
+      </div>
+    </div>
+    <p class="tour-label">Explore four example peaks. The underlying processes overlap throughout the day.</p>
+    <div id="stages" aria-label="Jump to an example peak" role="group"></div>
+  </section>
+  <section id="guide" class="wrap ruled section" aria-labelledby="guideHead">
+    <div class="guide-intro">
+      <div class="kicker">Reading guide</div>
+      <h2 id="guideHead">How to read<br> the rhythms</h2>
+      <a class="download-link" href="assets/BioPhasor.pdf" type="application/pdf" download="BioPhasor.pdf"><svg><use href="#download"/></svg>Download the atlas PDF</a>
+    </div>
+    <div class="notes">
+      <details id="model" open><summary>What does this day represent?</summary>
+        <p>This is a synthetic illustration of a mammalian cell with a working daily clock. No measurements from a cell, person or tissue went into the curves. Hour zero is an arbitrary starting point. Real timing depends on cell type, environment and cues such as feeding or temperature.</p>
+        <p>The model repeats every 24 hours by design and assumes no cell division during this day. A day of oscillation alone would not prove that a cell has its own circadian clock. A daily rhythm is also distinct from the cell cycle of growth and division. <a href="https://www.nigms.nih.gov/education/fact-sheets/Pages/circadian-rhythms" target="_blank" rel="noopener">Read about circadian rhythms</a>.</p>
+        <p>Drag around the cell to set model time. The purple structure represents the nucleus and the orange structures represent mitochondria. The glows and moving dots are illustrations.</p>
+      </details>
+      <details><summary>What do the percentages and peaks mean?</summary>
+        <p>Each row uses its own daily mean as 100%. A value of 125% means a quarter above that reference. Equal percentages for two molecules do not imply equal amounts. Compare peak times and relative swings. ATP production and use share a common rate reference.</p>
+        <p>The dots on the phase wheel mark the highest values in each repeating period. The angle gives the model hour. Distance from the center separates the rows. The minute labels make it easy to navigate the illustration and have no experimental precision.</p>
+        <button data-look="2">See the protein peak <svg><use href="#arrow"/></svg></button>
+      </details>
+      <details><summary>How does a cell keep time?</summary>
+        <p>CLOCK and BMAL1 proteins help activate the <i>PER</i> and <i>CRY</i> genes. As PER and CRY proteins accumulate, complexes containing them can inhibit that activation. When repression eases, another round can begin. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7614869/" target="_blank" rel="noopener">Read about the mammalian clock</a>.</p>
+        <p>The atlas gives messenger RNA (mRNA) a daily pattern and calculates a smoother protein curve from earlier messages. The gap between peaks includes accumulation and turnover in the model. The gap cannot tell us how long a ribosome takes to make one protein. The illustration leaves out many steps of clock feedback.</p>
+        <button data-compare="0">Compare RNA and protein <svg><use href="#arrow"/></svg></button>
+      </details>
+      <details><summary>Do all cells have a 12-hour clock?</summary>
+        <p>Some studies have found roughly twice-daily patterns in messages linked to protein processing in particular tissues. The folding example uses an exact 12-hour period so you can compare the timing with a daily rhythm. A twice-daily signal can also arise from the shape of a daily pattern. Two peaks do not establish a separate clock.</p>
+        <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6959563/" target="_blank" rel="noopener">Explore research on 12-hour rhythms</a>.</p>
+        <button data-look="4">Find both folding peaks <svg><use href="#arrow"/></svg></button>
+      </details>
+      <details><summary>How does enrichment differ from expression?</summary>
+        <p>The middle three rows average the relative abundance of eight fictional RNA profiles per group. A higher average means more RNA relative to those profiles’ own baselines. It cannot tell us how fast the corresponding reactions run.</p>
+        <p>Enrichment asks a different question. How common is a category in a selected list compared with a reference list? Here is a separate counting example with invented numbers.</p>
+        <div class="enrichment" role="group" aria-label="Illustrative enrichment calculation">
+          <div><b>Reference list</b><span>10 of 100 &nbsp;·&nbsp; 10%</span></div>
+          <div><b>Selected list</b><span id="share">3 of 20 &nbsp;·&nbsp; 15%</span></div>
+          <input id="count" type="range" min="0" max="10" value="3" step="1" aria-label="Category members among 20 selected entries" aria-valuetext="3 out of 20">
+          <div><span>Selected share ÷ reference share</span><strong id="enrichRatio">1.50×</strong></div>
+        </div>
+        <p>Move the slider to change the number in the category. A ratio of 1× means the shares match. This example makes no claim about statistical significance. <a href="https://geneontology.org/docs/go-enrichment-analysis/" target="_blank" rel="noopener">Gene Ontology’s guide to enrichment</a>.</p>
+        <button data-compare="1">Explore the RNA groups <svg><use href="#arrow"/></svg></button>
+      </details>
+      <details><summary>How can the ATP pool stay nearly steady?</summary>
+        <p>Cells use ATP to power work and continually regenerate it. The pool grows when production exceeds use and falls when use exceeds production. Keeping an internal quantity near a target despite changing demand is an example of homeostasis.</p>
+        <p>In this illustration a drop in the pool increases the production rate. The pool changes each minute according to the difference between the two rates. Real cells have many ways to sense energy status and adjust both use and production. The model’s response time and size of the changes are fictional. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7849339/" target="_blank" rel="noopener">Read about energy sensing</a>.</p>
+        <button data-compare="2">Compare the ATP curves <svg><use href="#arrow"/></svg></button>
+      </details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap foot">
+  <a href="#overview" class="brand"><img src="assets/mark.svg" width="40" height="40" alt=""><span>BioPhasor <small>by Dibakar Sigdel</small></span></a>
+  <span>A synthetic 24-hour model</span>
+  <a class="top" href="#overview">Back to top <svg><use href="#down"/></svg></a>
+</div></footer>
+</body>
+</html>
